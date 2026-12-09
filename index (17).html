@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<!-- Granja Integral · App para celular (GitHub Pages).
+     Muestra a pantalla completa el sistema publicado en Apps Script.
+     Si algún día cambia la dirección /exec, cámbiela solo en la línea SISTEMA_URL. -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pedidos Granja Integral</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#C5D86D">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Granja Integral">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  html,body{margin:0;height:100%;background:#C5D86D;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#26300c}
+  body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);box-sizing:border-box}
+  #app{position:fixed;inset:env(safe-area-inset-top) 0 env(safe-area-inset-bottom) 0;width:100%;height:calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom));border:0;background:#f6f7f1}
+  #carga{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#C5D86D;z-index:2;transition:opacity .35s;text-align:center;padding:24px}
+  #carga img{width:150px;height:auto;filter:drop-shadow(0 4px 8px rgba(40,50,10,.25))}
+  #carga h1{margin:0;font-size:26px}
+  #carga p{margin:0;font-size:16px}
+  .punto{width:10px;height:10px;border-radius:50%;background:#26300c;display:inline-block;margin:0 3px;animation:p 1s infinite alternate}
+  .punto:nth-child(2){animation-delay:.2s}.punto:nth-child(3){animation-delay:.4s}
+  @keyframes p{from{opacity:.25}to{opacity:1}}
+  #sinred{display:none}
+  button{font:inherit;font-weight:700;background:#F4D35E;border:2px solid #d9b53a;border-radius:14px;padding:12px 22px;min-height:48px;color:#2b2508}
+  @media (prefers-reduced-motion:reduce){.punto{animation:none}}
+</style>
+</head>
+<body>
+<div id="carga" role="status">
+  <img src="logo.png" alt="Logo Granja Integral">
+  <h1>Granja Integral</h1>
+  <p id="msg">Cargando el sistema de pedidos…</p>
+  <div id="puntos"><span class="punto"></span><span class="punto"></span><span class="punto"></span></div>
+  <div id="sinred">
+    <p style="margin-bottom:12px">No hay conexión a internet. Revise el wifi o los datos y vuelva a intentar.</p>
+    <button type="button" onclick="location.reload()">Volver a intentar</button>
+  </div>
+</div>
+<iframe id="app" title="Sistema de pedidos Granja Integral" allow="clipboard-write" referrerpolicy="no-referrer-when-downgrade"></iframe>
+<script>
+{
+  /* ===== Dirección /exec de su Apps Script ===== */
+  const SISTEMA_URL = "https://script.google.com/macros/s/AKfycbyeFkDV58l5yOPMjhkIN7-bxV7EaPJwadMd1QBOnQycNmewGqT6ETdsOcRXtjNy9Keirw/exec";
+  /* ============================================= */
+  const carga = document.getElementById("carga"), app = document.getElementById("app");
+  const ocultar = () => { carga.style.opacity = "0"; setTimeout(() => carga.style.display = "none", 400); };
+  const sinRed = () => { document.getElementById("puntos").style.display = "none"; document.getElementById("msg").style.display = "none"; document.getElementById("sinred").style.display = "block"; };
+  if (!navigator.onLine) sinRed();
+  else {
+    app.addEventListener("load", ocultar);
+    setTimeout(ocultar, 12000); // por si la carga tarda: muestra lo que haya
+    app.src = SISTEMA_URL;
+  }
+  window.addEventListener("offline", () => { carga.style.display = "flex"; carga.style.opacity = "1"; sinRed(); });
+  window.addEventListener("online", () => location.reload());
+  if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+}
+</script>
+</body>
+</html>
